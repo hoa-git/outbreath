@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outbreath</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="dot" aria-hidden="true"></span>Outbreath</div>
+    <div id="simBadge" class="badge warn" hidden>SIMULATED SIGNAL: no camera, no SDK</div>
+    <div id="camBadge" class="badge live" hidden>Camera on</div>
+  </header>
+
+  <main>
+    <!-- 1. Consent -->
+    <section id="consent" class="card narrow">
+      <h1>A headshot booth that waits for you to breathe out.</h1>
+      <p class="lede">Most of us tense up for a countdown. Outbreath has no countdown. It watches your breathing through
+        the camera and takes the picture at the end of each slow exhale, when your shoulders and face have let go.</p>
+      <h2>Before the camera turns on</h2>
+      <ul class="facts">
+        <li><strong>What it reads:</strong> your chest breathing trace and breathing rate, from the Presage SmartSpectra SDK.
+          No pulse, no expressions, nothing else.</li>
+        <li id="whereFrames"><strong>Where frames go:</strong> from this page to the Outbreath process on this computer (127.0.0.1), which passes
+          them to the SmartSpectra SDK. Outbreath never writes frames to disk.</li>
+        <li><strong>What the SDK sends to Presage:</strong> it authenticates with the API key, and the analysis runs through
+          Presage's service. With telemetry on, it also sends a session summary (device, frame rate, counts). Presage says
+          that summary has no raw frames and no measured vitals.</li>
+        <li><strong>Photos:</strong> kept in this tab's memory. They reach your disk only if you press Download. Closing the
+          tab deletes them.</li>
+        <li><strong>Not a health tool.</strong> Outbreath does not judge your breathing. It only uses it as a shutter.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="agree"> I want to turn on my camera for this session.</label>
+      <label class="check"><input type="checkbox" id="telemetry"> Also send SmartSpectra's session telemetry to Presage
+        (optional, off by default).</label>
+      <button id="startBtn" class="primary" disabled>Turn on camera</button>
+      <p id="startErr" class="err" role="alert"></p>
+    </section>
+
+    <!-- 2. Booth -->
+    <section id="booth" class="booth" hidden>
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <div id="flash" class="flash"></div>
+        <div id="guide" class="guide" aria-live="polite">Sit still, look at the lens, breathe normally.</div>
+      </div>
+      <aside class="side">
+        <div class="readout">
+          <div><span class="label">Signal</span><span id="statusText">starting</span></div>
+          <div><span class="label">Breathing</span><span id="rateText">waiting</span></div>
+          <div><span class="label">Framing</span><span id="hintText">waiting</span></div>
+          <div><span class="label">Trace delay</span><span id="lagText" title="How far the breathing trace runs behind the camera; the shutter reaches back by this much">waiting</span></div>
+        </div>
+        <canvas id="trace" width="560" height="160" aria-label="Breathing trace with exhale ends marked"></canvas>
+        <p class="small">Each dot is the end of an exhale the trace found. A filled dot became a photo. A hollow dot was
+          skipped because you moved.</p>
+        <div class="row">
+          <button id="countdownBtn" title="Take one ordinary 3-2-1 shot to compare">3-2-1 shot</button>
+          <button id="flipBtn" title="Use if exhale ends are found at the top of your breath">Flip breath direction</button>
+          <button id="doneBtn" class="primary">Done</button>
+        </div>
+        <div id="strip" class="strip"></div>
+      </aside>
+    </section>
+
+    <!-- 3. Review -->
+    <section id="review" class="card" hidden>
+      <h1>Your shots</h1>
+      <p class="lede">The camera is off. These photos exist only in this tab until you download one.</p>
+      <div id="grid" class="grid"></div>
+      <div class="row">
+        <button id="againBtn" class="primary">Delete all and start again</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

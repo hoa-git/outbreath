@@ -1,0 +1,83 @@
+:root {
+  --bg: #f6f3ee;
+  --ink: #1f2a2e;
+  --muted: #5c6b70;
+  --card: #ffffff;
+  --line: #e2ddd4;
+  --accent: #2f6f73;
+  --accent-ink: #ffffff;
+  --warn: #b4572e;
+  --shot: #2f6f73;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14191b;
+    --ink: #e8ecec;
+    --muted: #9aa8ab;
+    --card: #1c2326;
+    --line: #2c3539;
+    --accent: #6fb3b6;
+    --accent-ink: #0e1416;
+    --warn: #e38a5f;
+    --shot: #6fb3b6;
+  }
+}
+* { box-sizing: border-box; }
+/* Sections toggle with the hidden attribute; class display rules (like .booth's grid) must not override it. */
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.top { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 650; letter-spacing: 0.2px; display: flex; align-items: center; gap: 8px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.badge { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.live { color: var(--accent); border-color: var(--accent); }
+main { padding: 24px; max-width: 1180px; margin: 0 auto; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+.narrow { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 10px; }
+h2 { font-size: 17px; margin: 22px 0 8px; }
+.lede { color: var(--muted); margin: 0 0 8px; }
+.facts { padding-left: 18px; margin: 0 0 18px; }
+.facts li { margin: 6px 0; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+.check input { margin-top: 5px; }
+button {
+  font: inherit; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.err { color: var(--warn); min-height: 1.5em; }
+.booth { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .booth { grid-template-columns: 1fr; } }
+.stage { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+.stage video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.stage video.unmirrored { transform: none; } /* the drawn sim sitter has text; a selfie mirror would flip it */
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.35s ease-out; }
+.flash.on { opacity: 0.8; transition: none; }
+.guide {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  background: rgba(15, 22, 24, 0.72); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 16px;
+  white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+}
+.side { display: flex; flex-direction: column; gap: 12px; }
+.readout { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.readout div { display: flex; justify-content: space-between; gap: 12px; }
+.label { color: var(--muted); }
+#trace { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.small { font-size: 13px; color: var(--muted); margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.strip figure, .grid figure { margin: 0; }
+.strip img { width: 100%; border-radius: 8px; display: block; }
+.strip figcaption { font-size: 12px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+.grid img { width: 100%; border-radius: 10px; display: block; }
+.grid figcaption { font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; }
+.grid a { color: var(--accent); }

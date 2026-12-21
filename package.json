@@ -1,0 +1,23 @@
+{
+  "name": "outbreath",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A webcam headshot booth that takes the picture at the end of your exhale, timed by the Presage SmartSpectra breathing trace.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0",
+    "jpeg-js": "^0.4.4",
+    "ws": "^8.23.3"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "sim": "node server.js --sim",
+    "smoke": "node tools/smoke-file.js",
+    "check-key": "node tools/check-key.js",
+    "test": "node --test test/*.test.js"
+  }
+}
