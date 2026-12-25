@@ -87,3 +87,16 @@ test('shutter takes the frame just after the exhale end, skips movement, stops a
   assert.equal(sh.consider({ t: 8e6, exhaleStartT: 6.6e6 }, still, ring).take, true);
   assert.equal(sh.consider({ t: 8.5e6, exhaleStartT: 8.1e6 }, still, ring).reason, 'done');
 });
+
+test('"show your chest" never blocks a photo or counts as moving; other codes are named', () => {
+  const ring = createFrameRing(10e6);
+  for (let t = 0; t <= 9e6; t += 100e3) ring.add(t, t);
+  const ev = { t: 3e6, exhaleStartT: 0.5e6 };
+  const chest = createStillnessLog();
+  chest.report(7, 0);
+  chest.report(7, 2e6);
+  assert.equal(createShutter().consider(ev, chest, ring).take, true);
+  chest.report(3, 2.5e6);
+  const d = createShutter().consider(ev, chest, ring);
+  assert.deepEqual([d.take, d.reason, d.code], [false, 'framing', 3]);
+});

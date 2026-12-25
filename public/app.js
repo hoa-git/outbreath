@@ -6,13 +6,21 @@ const PHOTO_EVERY = 3; // keep every 3rd frame (~10 fps) as a full-resolution ph
 const MAX_SHOTS = 6;
 const HINTS = {
   0: 'OK', 1: 'No face found', 2: 'More than one face', 3: 'Center your face', 4: 'Move closer or back',
-  5: 'Too dark', 6: 'Too bright', 7: 'Show your shoulders', 10: 'Camera adjusting', 11: 'Frame rate too low',
+  5: 'Too dark', 6: 'Too bright', 7: 'Show your chest', 10: 'Camera adjusting', 11: 'Frame rate too low',
   12: 'Hold still', 13: 'Move back a little', 14: 'Move a little closer', 15: 'Lower the camera or sit up',
   16: 'Raise the camera', 17: 'Look at the lens',
 };
+// Longer advice for the video overlay. Code 7 is the SDK's kChestNotVisible: shoulders in view are not enough.
+const ADVICE = { 7: 'Show your chest: tilt the screen down or sit further back' };
 
 // Hosted mode: the link carries a passphrase in its hash (#k=...), which never reaches server logs as a path.
-const pass = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+// It moves to this tab's session storage at once, so a screen recording of the address bar does not show it.
+const linkPass = new URLSearchParams(location.hash.slice(1)).get('k');
+if (linkPass) {
+  sessionStorage.setItem('pass', linkPass);
+  history.replaceState(null, '', location.pathname);
+}
+const pass = linkPass || sessionStorage.getItem('pass') || '';
 const config = await (await fetch(`/config?k=${encodeURIComponent(pass)}`)).json();
 $('simBadge').hidden = !config.sim;
 if (config.hosted) {
@@ -167,7 +175,7 @@ function onSignal(msg) {
     stillness.report(msg.code, msg.t);
     $('hintText').textContent = HINTS[msg.code] ?? (msg.hint || `code ${msg.code}`);
     // Until the trace arrives, framing is the only thing the sitter can fix, so say it where they are looking.
-    if (!trace.length) $('guide').textContent = msg.code === 0 ? 'Sit still, look at the lens, breathe normally.' : `${HINTS[msg.code] ?? msg.hint ?? 'Adjust your framing'}.`;
+    if (!trace.length) $('guide').textContent = msg.code === 0 ? 'Sit still, look at the lens, breathe normally.' : `${ADVICE[msg.code] ?? HINTS[msg.code] ?? msg.hint ?? 'Adjust your framing'}.`;
   } else if (msg.type === 'rates' && msg.breathing) {
     const b = msg.breathing;
     $('rateText').textContent = b.stable ? `${b.value.toFixed(1)} / min` : 'settling';
@@ -186,6 +194,8 @@ async function onExhaleEnd(ev) {
   marks.push({ t: ev.t, taken: decision.take });
   if (!decision.take) {
     if (decision.reason === 'moved') $('guide').textContent = 'You moved during that breath. Stay still for the next one.';
+    if (decision.reason === 'framing') $('guide').textContent = `Skipped that breath: ${HINTS[decision.code] ?? 'framing not ready'}.`;
+    if (decision.reason === 'frame_gone') $('guide').textContent = 'Skipped that breath: the signal arrived too late. Keep breathing slowly.';
     if (decision.reason === 'done') finish();
     return;
   }

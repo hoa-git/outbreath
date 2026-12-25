@@ -61,7 +61,7 @@ npm start                          # open http://127.0.0.1:5177 in Chrome
 The free tier includes 100 credits (1 credit = 30 s of measurement, about 50 minutes). `check-key` uses less than one.
 
 If something is wrong with the framing (no face, too dark, too close), the message on the video says so until the
-trace appears. Sit about an arm's length from the camera with your face and shoulders in frame and decent light. The trace needs up
+trace appears. Sit about an arm's length from the camera with your face, shoulders and chest in frame and decent light. The trace needs up
 to about 30 seconds to appear. Then breathe in slowly and let it all out; each exhale end becomes a photo (six per
 session). "3-2-1 shot" takes one ordinary countdown photo for comparison. If the dots land on the tops of your breaths
 instead of the bottoms, press "Flip breath direction".
@@ -70,10 +70,10 @@ Without a key or camera:
 
 ```bash
 npm run sim    # simulated breathing and a drawn placeholder sitter; the page says SIMULATED
-npm test       # 13 tests: detector, stillness, frame ring, shutter, server end to end (sim), origin check, hosted gate, gap clock, page CSS guard
+npm test       # 15 tests: detector, stillness, frame ring, shutter, server end to end (sim), origin check, hosted gate, gap clock, page guards
 ```
 
-Real SDK check on a recorded clip (30 to 60 s, face and shoulders, good light):
+Real SDK check on a recorded clip (30 to 60 s, face, shoulders and chest, good light):
 
 ```bash
 SMARTSPECTRA_API_KEY=... npm run smoke face.mp4

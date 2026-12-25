@@ -81,8 +81,10 @@ export function createExhaleDetector({
   return { push, get history() { return hist.slice(); } };
 }
 
-// SmartSpectra validation codes (ValidationCode.kOk === 0). Anything else (motion, face lost,
-// too dark...) means the frame is not a good portrait moment.
+// SmartSpectra validation codes (ValidationCode.kOk === 0). Most others (motion, face lost, too dark...) mean the
+// frame is not a good portrait moment. Code 7 (kChestNotVisible) is framing advice: the SDK can keep reporting it
+// while it delivers a usable breathing trace, and it says nothing about the face or movement, so it never blocks a photo.
+const PHOTO_OK = new Set([0, 7]);
 // The SDK may report a code only when it changes, so the code in force at `fromT` counts too.
 export function createStillnessLog() {
   const log = []; // {t, code}, in arrival order
@@ -91,14 +93,18 @@ export function createStillnessLog() {
       log.push({ t, code });
       while (log.length > 1000) log.shift();
     },
-    stillBetween(fromT, toT) {
+    // The first code that spoils a photo between fromT and toT: 0 if none, null if nothing was reported yet.
+    blockerBetween(fromT, toT) {
       let atStart = null;
+      let during = 0;
       for (const e of log) {
         if (e.t <= fromT) atStart = e.code;
-        else if (e.t <= toT && e.code !== 0) return false;
+        else if (e.t <= toT && !during && !PHOTO_OK.has(e.code)) during = e.code;
       }
-      return atStart === 0;
+      if (atStart === null) return during || null;
+      return PHOTO_OK.has(atStart) ? during : atStart;
     },
+    stillBetween(fromT, toT) { return this.blockerBetween(fromT, toT) === 0; },
     get lastCode() { return log.length ? log[log.length - 1].code : null; },
   };
 }
@@ -128,7 +134,8 @@ export function createShutter({ maxShots = 6, pauseOffsetUs = 150e3, stillMargin
   return {
     consider(ev, stillness, ring) {
       if (shots >= maxShots) return { take: false, reason: 'done' };
-      if (!stillness.stillBetween(ev.exhaleStartT, ev.t + stillMarginUs)) return { take: false, reason: 'moved' };
+      const code = stillness.blockerBetween(ev.exhaleStartT, ev.t + stillMarginUs);
+      if (code !== 0) return { take: false, reason: code === 12 ? 'moved' : 'framing', code };
       const frame = ring.nearest(ev.t + pauseOffsetUs);
       if (!frame) return { take: false, reason: 'frame_gone' };
       shots++;
